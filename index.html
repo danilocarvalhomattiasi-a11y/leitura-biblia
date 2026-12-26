@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="metaThemeColor" content="#0D0F13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bíblia" />
+  <meta name="description" content="Acompanhamento diário de leitura da Bíblia pelo método do Pe. Mike Schmitz, no seu ritmo e 100% offline." />
+  <title>Leitura da Bíblia — Pe. Mike</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0D0F13;
+      --surface: #161A21;
+      --surface-2: #1E242E;
+      --border: rgba(255, 255, 255, 0.085);
+      --text: #F4F0E8;
+      --muted: #9AA3B2;
+      --accent: #D6B06A;
+      --accent-soft: rgba(214, 176, 106, 0.14);
+      --accent-ink: #12100C;
+      --done-bg: rgba(52, 211, 153, 0.11);
+      --done-border: rgba(52, 211, 153, 0.32);
+      --done-text: #6EE7B7;
+      --done-check-ink: #0D0F13;
+      --nav-bg: rgba(16, 19, 25, 0.94);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 11px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #F8F4EC;
+      --surface: #FFFFFF;
+      --surface-2: #F1EADF;
+      --border: rgba(45, 35, 22, 0.11);
+      --text: #1F1B16;
+      --muted: #6E655A;
+      --accent: #9C6F26;
+      --accent-soft: rgba(156, 111, 38, 0.12);
+      --accent-ink: #FFFFFF;
+      --done-bg: rgba(16, 128, 86, 0.085);
+      --done-border: rgba(16, 128, 86, 0.28);
+      --done-text: #0F7A52;
+      --done-check-ink: #FFFFFF;
+      --nav-bg: rgba(255, 252, 247, 0.95);
+      --shadow: 0 10px 26px rgba(45, 35, 22, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      height: 100dvh;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @supports (height: 100dvh) {
+      .app-shell { height: 100dvh; }
+    }
+
+    /* Header */
+    .app-header {
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      background-color: var(--bg);
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+
+    .pill-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .app-subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.2s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Main scroll container */
+    .app-main {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .day-switcher {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-arrow {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .nav-arrow:active:not(:disabled) { transform: scale(0.93); }
+    .nav-arrow:disabled { opacity: 0.28; cursor: not-allowed; }
+
+    .day-center {
+      text-align: center;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .day-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .period-line {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 100%;
+    }
+
+    .period-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .jump-btn {
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .jump-btn:active { transform: scale(0.96); }
+
+    /* Reading Cards */
+    .readings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reading-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .reading-card:active { transform: scale(0.985); }
+
+    .reading-card.is-done {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+    }
+
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .reading-card.is-done .check-circle {
+      background: var(--done-text);
+      border-color: var(--done-text);
+      color: var(--done-check-ink);
+    }
+
+    .reading-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .reading-ref {
+      font-size: 16.5px;
+      line-height: 1.3;
+      font-weight: 500;
+      transition: opacity 0.18s ease;
+    }
+
+    .reading-ref.is-narrative {
+      font-weight: 700;
+    }
+
+    .reading-card.is-done .reading-ref {
+      text-decoration: line-through;
+      text-decoration-thickness: 1.7px;
+      opacity: 0.56;
+    }
+
+    .reading-type {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .reading-type.is-connected {
+      font-style: italic;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-done-outline {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--done-border);
+      background: var(--surface);
+      color: var(--done-text);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-done-outline:active { transform: scale(0.985); }
+
+    .btn-next-day {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-next-day:active { transform: scale(0.985); }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-secondary:active { transform: scale(0.97); }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    /* Plan Tab */
+    .search-input, .period-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-input:focus, .period-select:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 9px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.is-active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+    }
+
+    .plan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .plan-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .plan-item:active { transform: scale(0.99); }
+
+    .plan-item.is-done {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+    }
+
+    .plan-item.is-current {
+      border-color: var(--accent);
+    }
+
+    .day-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .plan-item-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .plan-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .plan-item.is-done .plan-item-title {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .plan-item-refs {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .current-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 32px 12px;
+    }
+
+    /* Progress Tab */
+    .eye-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .eye-btn {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .eye-btn:active { transform: scale(0.95); }
+
+    .progress-reveal {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .big-stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .big-num {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .big-unit {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .big-pct {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .hidden-placeholder {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.14em;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 12px;
+    }
+
+    .timeline-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .timeline-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .timeline-name span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeline-count {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      font-size: 12.5px;
+    }
+
+    .bar-track.is-thin {
+      height: 5px;
+      margin-top: 5px;
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .help-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 6px 0 12px;
+    }
+
+    /* Bottom Navigation */
+    .app-nav {
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: var(--radius-md);
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(8px);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 560px) {
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Clean, calm header -->
+    <header class="app-header">
+      <div>
+        <div class="header-title-row">
+          <h1 class="app-title">Leitura da Bíblia</h1>
+          <span class="pill-tag">Pe. Mike</span>
+        </div>
+        <div class="app-subtitle">Um dia de cada vez, no seu ritmo</div>
+      </div>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Alternar tema claro e escuro" title="Alternar claro/escuro">
+        <!-- SVG injected by JS -->
+      </button>
+    </header>
+
+    <!-- Scrollable content -->
+    <main id="appMain" class="app-main"></main>
+
+    <!-- Bottom navigation -->
+    <nav class="app-nav" aria-label="Navegação principal">
+      <button class="nav-btn" type="button" data-tab="hoje">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        <span>Hoje</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="plano">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6"/>
+          <line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/>
+          <line x1="3" y1="6" x2="3.01" y2="6"/>
+          <line x1="3" y1="12" x2="3.01" y2="12"/>
+          <line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        <span>Plano</span>
+      </button>
+      <button class="nav-btn" type="button" data-tab="progresso">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+        <span>Progresso</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Hidden file input for JSON import -->
+  <input id="importInput" type="file" accept="application/json,.json" hidden />
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./plan-data.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'leitura_biblia_progress_v1';
+      const THEME_KEY = 'leitura_biblia_theme_v1';
+
+      const SUN_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+      const MOON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      const EYE_OPEN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const EYE_OFF_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+      // Build normalized 365-day array from compact data
+      const PERIODS = window.BIBLE_PERIODS || [];
+      const PERIOD_MAP = {};
+      PERIODS.forEach(p => { PERIOD_MAP[p.id] = p; });
+
+      const DAYS = (window.BIBLE_RAW_DAYS || []).map(row => {
+        const [dayNum, periodId, firstRef, isNarrative, secondRef, thirdRef, psalmConnected] = row;
+        const isCheckpoint = periodId.startsWith('checkpoint_');
+        const readings = [];
+
+        readings.push({
+          id: `${dayNum}-0`,
+          ref: firstRef,
+          type: isCheckpoint
+            ? 'Evangelho (Marco Messiânico)'
+            : (isNarrative ? 'Narrativa' : 'Leitura principal'),
+          isNarrative: Boolean(isNarrative || isCheckpoint),
+          isConnected: false
+        });
+
+        if (secondRef) {
+          readings.push({
+            id: `${dayNum}-1`,
+            ref: secondRef,
+            type: 'Complementar',
+            isNarrative: false,
+            isConnected: false
+          });
+        }
+
+        if (thirdRef) {
+          const isPsalm = thirdRef.startsWith('Salmo');
+          const isSong = thirdRef.startsWith('Cântico');
+          readings.push({
+            id: `${dayNum}-2`,
+            ref: thirdRef,
+            type: psalmConnected
+              ? 'Salmo conectado à leitura'
+              : (isSong ? 'Poesia / Sabedoria' : (isPsalm ? 'Salmo' : 'Provérbios')),
+            isNarrative: false,
+            isConnected: Boolean(psalmConnected)
+          });
+        }
+
+        return { day: dayNum, periodId, readings };
+      });
+
+      // Load or initialize progress (Days 1..49 pre-marked on very first launch)
+      function buildDefaultDoneMap() {
+        const done = {};
+        const upTo = Number(window.BIBLE_DEFAULT_COMPLETED_UP_TO || 0);
+        DAYS.forEach(d => {
+          if (d.day <= upTo) {
+            d.readings.forEach(r => { done[r.id] = true; });
+          }
+        });
+        return done;
+      }
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.done === 'object' && parsed.done !== null) {
+              return parsed.done;
+            }
+          }
+        } catch (e) {}
+        const initial = buildDefaultDoneMap();
+        saveProgress(initial);
+        return initial;
+      }
+
+      function saveProgress(doneMap) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            version: 1,
+            updatedAt: new Date().toISOString(),
+            done: doneMap
+          }));
+        } catch (e) {}
+      }
+
+      function normalizeStr(s) {
+        return String(s || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // App State
+      const state = {
+        done: loadProgress(),
+        tab: 'hoje',
+        selectedDay: 1,
+        filter: 'todos',
+        periodFilter: 'all',
+        search: '',
+        showProgress: false, // Always hidden by default
+        theme: localStorage.getItem(THEME_KEY) || 'dark'
+      };
+
+      function isDayComplete(dayObj) {
+        return dayObj.readings.every(r => Boolean(state.done[r.id]));
+      }
+
+      function getFirstPendingDayNum() {
+        const found = DAYS.find(d => !isDayComplete(d));
+        return found ? found.day : DAYS.length;
+      }
+
+      function getCompletedDaysCount() {
+        let count = 0;
+        for (let i = 0; i < DAYS.length; i++) {
+          if (isDayComplete(DAYS[i])) count++;
+        }
+        return count;
+      }
+
+      // Initialize starting day to first pending day (Day 50 on first run)
+      state.selectedDay = getFirstPendingDayNum();
+
+      // Theme management
+      function applyTheme(theme) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        try { localStorage.setItem(THEME_KEY, state.theme); } catch (e) {}
+        const meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', state.theme === 'light' ? '#F8F4EC' : '#0D0F13');
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.innerHTML = state.theme === 'dark' ? SUN_SVG : MOON_SVG;
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2000);
+      }
+
+      // Clipboard helper with fallback
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('Resumo copiado para colar no chat!'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Resumo copiado para colar no chat!');
+        } catch (e) {
+          showToast('Não foi possível copiar automaticamente.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Actions
+      function toggleReading(readingId, dayNum) {
+        if (state.done[readingId]) {
+          delete state.done[readingId];
+        } else {
+          state.done[readingId] = true;
+        }
+        saveProgress(state.done);
+        const dayObj = DAYS[dayNum - 1];
+        if (dayObj && isDayComplete(dayObj)) {
+          showToast(`Dia ${dayNum} concluído! ✓`);
+        }
+        render();
+      }
+
+      function toggleWholeDay(dayNum) {
+        const dayObj = DAYS[dayNum - 1];
+        if (!dayObj) return;
+        const markDone = !isDayComplete(dayObj);
+        dayObj.readings.forEach(r => {
+          if (markDone) state.done[r.id] = true;
+          else delete state.done[r.id];
+        });
+        saveProgress(state.done);
+        if (markDone) showToast(`Dia ${dayNum} concluído! ✓`);
+        render();
+      }
+
+      function goToDay(dayNum) {
+        if (dayNum < 1 || dayNum > DAYS.length) return;
+        state.selectedDay = dayNum;
+        state.tab = 'hoje';
+        render();
+        document.getElementById('appMain').scrollTop = 0;
+      }
+
+      function copyProgressSummary() {
+        const totalDone = getCompletedDaysCount();
+        const pct = ((totalDone / DAYS.length) * 100).toFixed(1).replace('.', ',');
+        const nextNum = getFirstPendingDayNum();
+        const nextDay = DAYS[nextNum - 1];
+        const nextPeriod = PERIOD_MAP[nextDay.periodId];
+        const refs = nextDay.readings.map(r => r.ref).join(' · ');
+
+        let lastDoneNum = 0;
+        for (let i = DAYS.length - 1; i >= 0; i--) {
+          if (isDayComplete(DAYS[i])) { lastDoneNum = DAYS[i].day; break; }
+        }
+
+        const lines = [
+          `📖 Leitura da Bíblia (Pe. Mike Schmitz)`,
+          `• Progresso: ${totalDone} de ${DAYS.length} dias (${pct}%)`,
+          lastDoneNum ? `• Último dia concluído: Dia ${lastDoneNum}` : `• Ainda não concluí o Dia 1`,
+          totalDone < DAYS.length
+            ? `• Próximo pendente: Dia ${nextDay.day} (${nextPeriod.name}) — ${refs}`
+            : `• Plano completo concluído!`
+        ];
+        copyText(lines.join('\n'));
+      }
+
+      function exportBackup() {
+        const payload = {
+          app: 'leitura-biblia-pe-mike',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          completedDays: getCompletedDaysCount(),
+          done: state.done
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `leitura-biblia-backup-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup salvo no dispositivo!');
+      }
+
+      function importBackupFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || typeof parsed.done !== 'object' || parsed.done === null) {
+              throw new Error('Formato inválido');
+            }
+            state.done = parsed.done;
+            saveProgress(state.done);
+            state.selectedDay = getFirstPendingDayNum();
+            showToast('Backup restaurado com sucesso!');
+            render();
+          } catch (e) {
+            showToast('Arquivo de backup inválido.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Renderers
+      function renderHoje() {
+        const d = DAYS[state.selectedDay - 1];
+        const period = PERIOD_MAP[d.periodId];
+        const complete = isDayComplete(d);
+        const firstPending = getFirstPendingDayNum();
+        const allDone = getCompletedDaysCount() === DAYS.length;
+
+        const readingsHtml = d.readings.map(r => {
+          const done = Boolean(state.done[r.id]);
+          return `
+            <button type="button" class="reading-card ${done ? 'is-done' : ''}" data-action="toggle-reading" data-id="${r.id}" data-day="${d.day}">
+              <span class="check-circle" aria-hidden="true">${done ? CHECK_SVG : ''}</span>
+              <span class="reading-info">
+                <div class="reading-ref ${r.isNarrative ? 'is-narrative' : ''}">${escapeHtml(r.ref)}</div>
+                <div class="reading-type ${r.isConnected ? 'is-connected' : ''}">${escapeHtml(r.type)}</div>
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <section class="day-switcher" aria-label="Selecionar dia">
+            <button type="button" class="nav-arrow" data-action="prev-day" ${d.day <= 1 ? 'disabled' : ''} aria-label="Dia anterior">‹</button>
+            <div class="day-center">
+              <div class="day-title">Dia ${d.day}</div>
+              <div class="period-line">
+                <span class="period-dot" style="background:${period.color};"></span>
+                <span>${escapeHtml(period.name)}</span>
+              </div>
+            </div>
+            <button type="button" class="nav-arrow" data-action="next-day" ${d.day >= DAYS.length ? 'disabled' : ''} aria-label="Próximo dia">›</button>
+          </section>
+
+          <section class="readings-stack" aria-label="Leituras do dia">
+            <div class="section-row">
+              <span class="section-label">Leituras do dia</span>
+              ${!allDone && firstPending !== d.day ? `
+                <button type="button" class="jump-btn" data-action="jump-pending">Ir p/ Dia ${firstPending} →</button>
+              ` : ''}
+            </div>
+            ${readingsHtml}
+          </section>
+
+          <div class="action-stack">
+            <button type="button" class="${complete ? 'btn-done-outline' : 'btn-primary'}" data-action="toggle-day" data-day="${d.day}">
+              ${complete ? '✓ Dia concluído (tocar para desmarcar)' : 'Riscar todas as leituras do dia'}
+            </button>
+            ${complete && !allDone && firstPending !== d.day ? `
+              <button type="button" class="btn-next-day" data-action="jump-pending">
+                Avançar para o Dia ${firstPending} →
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderPlano() {
+        const q = normalizeStr(state.search.trim());
+        const firstPending = getFirstPendingDayNum();
+
+        const filtered = DAYS.filter(d => {
+          const complete = isDayComplete(d);
+          if (state.filter === 'pendentes' && complete) return false;
+          if (state.filter === 'concluidos' && !complete) return false;
+          if (state.periodFilter !== 'all' && d.periodId !== state.periodFilter) return false;
+          if (q) {
+            const p = PERIOD_MAP[d.periodId];
+            const hay = normalizeStr(`dia ${d.day} ${p.name} ${d.readings.map(r => r.ref).join(' ')}`);
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const periodOptions = [
+          `<option value="all"${state.periodFilter === 'all' ? ' selected' : ''}>Todos os períodos</option>`
+        ].concat(PERIODS.map(p =>
+          `<option value="${p.id}"${state.periodFilter === p.id ? ' selected' : ''}>${p.num === '★' ? '★' : p.num + '.'} ${escapeHtml(p.name)}</option>`
+        )).join('');
+
+        const listHtml = filtered.length ? filtered.map(d => {
+          const p = PERIOD_MAP[d.periodId];
+          const complete = isDayComplete(d);
+          const isCurrent = d.day === firstPending && !complete;
+          const badgeBg = complete ? 'var(--done-text)' : (p.color + '26');
+          const badgeColor = complete ? 'var(--done-check-ink)' : p.color;
+          const refs = d.readings.map(r => r.ref).join(' · ');
+
+          return `
+            <button type="button" class="plan-item ${complete ? 'is-done' : ''} ${isCurrent ? 'is-current' : ''}" data-action="open-day" data-day="${d.day}">
+              <span class="day-badge" style="background:${badgeBg}; color:${badgeColor};">
+                ${complete ? CHECK_SVG : d.day}
+              </span>
+              <span class="plan-item-body">
+                <div class="plan-item-head">
+                  <span class="plan-item-title">Dia ${d.day} • ${escapeHtml(p.name)}</span>
+                  ${isCurrent ? '<span class="current-chip">Atual</span>' : ''}
+                </div>
+                <div class="plan-item-refs">${escapeHtml(refs)}</div>
+              </span>
+            </button>
+          `;
+        }).join('') : `<div class="empty-msg">Nenhum dia encontrado para este filtro.</div>`;
+
+        return `
+          <input id="planSearch" type="search" class="search-input" value="${escapeHtml(state.search)}"
+            placeholder="Buscar livro, período ou dia (ex: Levítico, Salmo 83, 50)..." autocomplete="off" />
+
+          <div class="filter-row">
+            ${[
+              ['todos', 'Todos'],
+              ['pendentes', 'Pendentes'],
+              ['concluidos', 'Concluídos']
+            ].map(([val, label]) => `
+              <button type="button" class="filter-btn ${state.filter === val ? 'is-active' : ''}" data-action="set-filter" data-filter="${val}">
+                ${label}
+              </button>
+            `).join('')}
+          </div>
+
+          <select id="periodSelect" class="period-select" aria-label="Filtrar por período">
+            ${periodOptions}
+          </select>
+
+          <div class="plan-list">
+            ${listHtml}
+          </div>
+        `;
+      }
+
+      function renderProgresso() {
+        const totalDone = getCompletedDaysCount();
+        const totalDays = DAYS.length;
+        const pctNum = (totalDone / totalDays) * 100;
+        const pctText = pctNum.toFixed(1).replace('.', ',') + '%';
+
+        const periodStats = PERIODS.map(p => {
+          const pDays = DAYS.filter(d => d.periodId === p.id);
+          const done = pDays.filter(isDayComplete).length;
+          return { ...p, done, total: pDays.length };
+        });
+
+        return `
+          <section class="card">
+            <div class="eye-header">
+              <div>
+                <div class="card-title">Seu progresso</div>
+                <div class="card-sub">${state.showProgress ? 'Visível • toque para ocultar' : 'Oculto para leitura sem pressa'}</div>
+              </div>
+              <button type="button" class="eye-btn" data-action="toggle-eye" aria-pressed="${state.showProgress}">
+                ${state.showProgress ? EYE_OFF_SVG : EYE_OPEN_SVG}
+                <span>${state.showProgress ? 'Ocultar' : 'Mostrar'}</span>
+              </button>
+            </div>
+
+            ${state.showProgress ? `
+              <div class="progress-reveal">
+                <div class="big-stat-row">
+                  <div>
+                    <span class="big-num">${totalDone}</span>
+                    <span class="big-unit">de ${totalDays} dias</span>
+                  </div>
+                  <span class="big-pct">${pctText}</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${Math.max(totalDone ? 2 : 0, pctNum)}%; background: var(--accent);"></div>
+                </div>
+              </div>
+            ` : `
+              <div class="hidden-placeholder" aria-label="Progresso oculto">
+                <span>••••••</span>
+                <span>••%</span>
+              </div>
+            `}
+          </section>
+
+          <section class="card">
+            <div class="eye-header">
+              <div class="card-title">Etapas da Linha do Tempo</div>
+              <div class="card-sub">${state.showProgress ? 'dias concluídos' : 'oculto'}</div>
+            </div>
+            <div class="timeline-list">
+              ${periodStats.map(p => {
+                const w = p.total ? Math.round((p.done / p.total) * 100) : 0;
+                const prefix = p.num === '★' ? '★' : `${p.num}.`;
+                return `
+                  <div>
+                    <div class="timeline-row-top">
+                      <div class="timeline-name">
+                        <span class="period-dot" style="background:${p.color};"></span>
+                        <span>${prefix} ${escapeHtml(p.name)}</span>
+                      </div>
+                      <span class="timeline-count">${state.showProgress ? `${p.done} / ${p.total}` : '••'}</span>
+                    </div>
+                    ${state.showProgress ? `
+                      <div class="bar-track is-thin">
+                        <div class="bar-fill" style="width:${w}%; background:${p.color};"></div>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">Atualizar comigo &amp; Backup</div>
+            <p class="help-text">
+              Copie um resumo rápido para colar no chat quando quiser atualizar sua leitura, ou salve um arquivo de backup.
+            </p>
+            <button type="button" class="btn-primary" data-action="copy-summary">
+              Copiar resumo do progresso
+            </button>
+            <div class="backup-grid">
+              <button type="button" class="btn-secondary" data-action="export-json">⬇ Exportar JSON</button>
+              <button type="button" class="btn-secondary" data-action="import-json">⬆ Importar JSON</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderNav() {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.tab === state.tab);
+        });
+      }
+
+      function render() {
+        renderNav();
+        const main = document.getElementById('appMain');
+
+        // Preserve search input focus if typing in Plano tab
+        const wasSearchFocused = document.activeElement && document.activeElement.id === 'planSearch';
+        const cursorPos = wasSearchFocused ? document.activeElement.selectionStart : null;
+
+        if (state.tab === 'hoje') {
+          main.innerHTML = renderHoje();
+        } else if (state.tab === 'plano') {
+          main.innerHTML = renderPlano();
+          const searchEl = document.getElementById('planSearch');
+          if (searchEl) {
+            searchEl.addEventListener('input', function (e) {
+              state.search = e.target.value;
+              render();
+            });
+            if (wasSearchFocused) {
+              searchEl.focus();
+              if (cursorPos !== null) searchEl.setSelectionRange(cursorPos, cursorPos);
+            }
+          }
+          const periodEl = document.getElementById('periodSelect');
+          if (periodEl) {
+            periodEl.addEventListener('change', function (e) {
+              state.periodFilter = e.target.value;
+              render();
+            });
+          }
+        } else {
+          main.innerHTML = renderProgresso();
+        }
+      }
+
+      // Event Delegation
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextTab = btn.dataset.tab;
+          if (nextTab === 'progresso' && state.tab !== 'progresso') {
+            // Re-hide progress automatically each time you enter the Progresso tab
+            state.showProgress = false;
+          }
+          state.tab = nextTab;
+          render();
+          document.getElementById('appMain').scrollTop = 0;
+        });
+      });
+
+      document.getElementById('appMain').addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+
+        if (action === 'toggle-reading') {
+          toggleReading(target.dataset.id, Number(target.dataset.day));
+        } else if (action === 'toggle-day') {
+          toggleWholeDay(Number(target.dataset.day));
+        } else if (action === 'prev-day') {
+          goToDay(state.selectedDay - 1);
+        } else if (action === 'next-day') {
+          goToDay(state.selectedDay + 1);
+        } else if (action === 'jump-pending') {
+          goToDay(getFirstPendingDayNum());
+        } else if (action === 'open-day') {
+          goToDay(Number(target.dataset.day));
+        } else if (action === 'set-filter') {
+          state.filter = target.dataset.filter;
+          render();
+        } else if (action === 'toggle-eye') {
+          state.showProgress = !state.showProgress;
+          render();
+        } else if (action === 'copy-summary') {
+          copyProgressSummary();
+        } else if (action === 'export-json') {
+          exportBackup();
+        } else if (action === 'import-json') {
+          const input = document.getElementById('importInput');
+          input.value = '';
+          input.click();
+        }
+      });
+
+      document.getElementById('importInput').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          importBackupFile(e.target.files[0]);
+        }
+      });
+
+      // Swipe left/right on Hoje tab to move between days
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const mainEl = document.getElementById('appMain');
+      mainEl.addEventListener('touchstart', (e) => {
+        if (state.tab !== 'hoje' || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      mainEl.addEventListener('touchend', (e) => {
+        if (state.tab !== 'hoje' || !touchStartX) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        touchStartX = 0;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          if (dx < 0 && state.selectedDay < DAYS.length) goToDay(state.selectedDay + 1);
+          else if (dx > 0 && state.selectedDay > 1) goToDay(state.selectedDay - 1);
+        }
+      }, { passive: true });
+
+      // Register Service Worker for offline PWA
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Boot
+      applyTheme(state.theme);
+      render();
+    })();
+  </script>
+</body>
+</html>

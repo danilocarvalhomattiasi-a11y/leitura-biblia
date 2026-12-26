@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0D0F13"/>
+  <rect x="40" y="40" width="432" height="432" rx="88" fill="#161A21" stroke="#D6B06A" stroke-opacity="0.28" stroke-width="6"/>
+  <!-- Open book silhouette -->
+  <path d="M126 164c42 0 92 12 130 34 38-22 88-34 130-34v188c-42 0-92 12-130 34-38-22-88-34-130-34V164Z" fill="none" stroke="#D6B06A" stroke-width="18" stroke-linejoin="round"/>
+  <line x1="256" y1="198" x2="256" y2="384" stroke="#D6B06A" stroke-width="14" stroke-linecap="round"/>
+  <!-- Subtle cross above -->
+  <line x1="256" y1="100" x2="256" y2="162" stroke="#D6B06A" stroke-width="14" stroke-linecap="round"/>
+  <line x1="230" y1="124" x2="282" y2="124" stroke="#D6B06A" stroke-width="14" stroke-linecap="round"/>
+</svg>
